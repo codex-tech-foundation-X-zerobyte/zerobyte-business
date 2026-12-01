@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#087a42" />
+    <title>Payment received | Zerøbyte Business</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <style>
+      html,body{margin:0;height:100%}
+      body{display:grid;place-items:center;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#1b1f1d;background:#f5f6f5}
+      main{box-sizing:border-box;width:min(92vw,420px);padding:32px 24px;text-align:center;background:#fff;border:1px solid #dfe5e1;border-radius:16px}
+      .tick{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 16px;border-radius:50%;background:#e6f4ec;color:#087a42;font-size:30px;font-weight:700}
+      h1{margin:0 0 8px;font-size:22px}
+      p{margin:0 0 20px;line-height:1.5;color:#55655c}
+      button,a.btn{display:inline-block;box-sizing:border-box;min-width:160px;padding:12px 22px;border:0;border-radius:10px;background:#087a42;color:#fff;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+      a.link{display:block;margin-top:14px;font-size:14px;color:#087a42}
+      [hidden]{display:none!important}
+      @media (prefers-color-scheme:dark){body{background:#0a0a0a;color:#f2f5f3}main{background:#141414;border-color:#2a2f2c}p{color:#9fb0a6}.tick{background:#12301f;color:#3ddc84}button,a.btn{background:#16a05a}a.link{color:#3ddc84}}
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="tick" aria-hidden="true">✓</div>
+      <h1 id="title">Finishing up…</h1>
+      <p id="text">One moment while we take you back to Zerøbyte.</p>
+      <div id="done" hidden>
+        <button type="button" id="close">Close this window</button>
+        <a class="link" id="open" href="/app/overview">Open Zerøbyte in this window instead</a>
+      </div>
+    </main>
+    <noscript><p style="text-align:center">Payment received. <a href="/app/overview">Back to Zerøbyte</a></p></noscript>
+    <script src="/payment-complete.js"></script>
+  </body>
+</html>
