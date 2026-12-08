@@ -1,6 +1,21 @@
 import { PublicFooter, PublicHeader } from '../../components/PublicChrome'
 import { useEffect } from 'react'
-import { ArrowRight, BarChart3, Check, Package, Receipt, ShoppingCart, Users, Wallet } from 'lucide-react'
+import {
+  ArrowRight,
+  BarChart3,
+  Check,
+  ClipboardCheck,
+  FileText,
+  Package,
+  Receipt,
+  ShoppingCart,
+  Split,
+  SquarePen,
+  Truck,
+  Undo2,
+  Users,
+  Wallet,
+} from 'lucide-react'
 import { usePublicPageMeta } from '../../lib/pageMeta'
 import { appPath } from '../../lib/routing'
 import { builtByStatement, siteConfig } from '../../lib/siteConfig'
@@ -153,6 +168,59 @@ export function Landing({ onStart, navigate }: { onStart: () => void; navigate: 
               <p>
                 Read your sales day by day, month by month and year by year, and see your best sellers and what sits
                 unsold.
+              </p>
+            </div>
+          </div>
+        </section>
+        <section className="landing-features">
+          <div>
+            <span className="section-label">In more detail</span>
+            <h2>
+              The everyday detail,
+              <br />
+              built in.
+            </h2>
+            <p className="landing-detail">
+              Invoices, refunds, stock counts and supplier orders usually live in notebooks and memory. Here they have a
+              proper place, connected to the same records as everything else.
+            </p>
+          </div>
+          <div className="feature-list">
+            <div>
+              <FileText />
+              <strong>Invoices that look professional</strong>
+              <p>
+                Add VAT and a discount, record part payments as they come in, download the invoice as a PDF, or share a
+                private link with the customer.
+              </p>
+            </div>
+            <div>
+              <Split />
+              <strong>Split payments, recorded properly</strong>
+              <p>One sale paid two ways — part cash, part transfer — stays one sale, with every method recorded.</p>
+            </div>
+            <div>
+              <Undo2 />
+              <strong>Refunds that keep totals honest</strong>
+              <p>Refund a sale and it is listed separately, so your daily and monthly totals never lie.</p>
+            </div>
+            <div>
+              <SquarePen />
+              <strong>Expenses you can correct</strong>
+              <p>Entered a cost wrong? Edit it. Your profit stays honest because your expenses are right.</p>
+            </div>
+            <div>
+              <ClipboardCheck />
+              <strong>Stock counts that catch losses</strong>
+              <p>
+                Count your shelves, compare with the system, and see exactly what went missing — and what it is worth.
+              </p>
+            </div>
+            <div>
+              <Truck />
+              <strong>Orders from your suppliers</strong>
+              <p>
+                Order stock from a supplier and receive it into inventory when it arrives, with a traceable history.
               </p>
             </div>
           </div>

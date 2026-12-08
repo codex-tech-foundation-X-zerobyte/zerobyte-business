@@ -112,8 +112,7 @@ export function LegalPage({ type, navigate }: { type: PolicyKey; navigate: (path
                 </a>
               ) : (
                 siteConfig.builderName
-              )}{' '}
-              (formerly {siteConfig.builderFormerName})
+              )}
             </dd>
             {siteConfig.companyAddress && (
               <>

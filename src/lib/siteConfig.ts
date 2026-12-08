@@ -14,11 +14,11 @@ const builderUrl = clean(env.VITE_BUILDER_URL)
 export const siteConfig = {
   productName: brand.product,
   builderName: brand.builder.name,
-  builderFormerName: brand.builder.formerName,
   /** Optional: the builder's own website, linked from the About page and listed in the search-engine data. */
   builderUrl: /^https:\/\/[^\s"<>]+$/.test(builderUrl) ? builderUrl : '',
-  // Legal name of the business that runs the service, used in the Terms and Privacy pages.
-  companyName: clean(env.VITE_COMPANY_NAME) || 'Zerøbyte',
+  // Legal name of the business that runs the service, used in the Terms and Privacy pages and the footers.
+  // It comes from brand.json, the single source for the company name, not from a hosting variable.
+  companyName: brand.builder.legalName,
   companyAddress: clean(env.VITE_COMPANY_ADDRESS),
   // WhatsApp number people use to reach support (international format, e.g. 2348012345678); also powers the Support button.
   supportWhatsApp: clean(env.VITE_SUPPORT_WHATSAPP),
@@ -33,7 +33,5 @@ export const siteConfig = {
   ),
 }
 
-/** "Sephry Tech (formerly Codex Tech Foundation)": the form used in footers and company details. */
-export const builderNameWithHistory = `${siteConfig.builderName} (formerly ${siteConfig.builderFormerName})`
-/** The sentence people and search engines read: who builds the product, and the earlier name. */
-export const builtByStatement = `${siteConfig.productName} is built by ${siteConfig.builderName}, formerly known as ${siteConfig.builderFormerName}.`
+/** The sentence people and search engines read: who builds the product. */
+export const builtByStatement = `${siteConfig.productName} is built by ${siteConfig.builderName}.`

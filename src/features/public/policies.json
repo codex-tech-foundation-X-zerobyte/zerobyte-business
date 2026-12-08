@@ -205,11 +205,11 @@
   "about": {
     "label": "About",
     "title": "About Zerøbyte Business and Sephry Tech",
-    "intro": "Zerøbyte Business is built by Sephry Tech, formerly known as Codex Tech Foundation.",
+    "intro": "Zerøbyte Business is built by Sephry Tech.",
     "sections": [
       [
         "Who builds Zerøbyte Business",
-        "Zerøbyte Business is designed, built and maintained by Sephry Tech. Sephry Tech was previously known as Codex Tech Foundation, so you may see either name in older mentions of the product or of the people who make it."
+        "Zerøbyte Business is designed, built and maintained by Sephry Tech."
       ],
       [
         "What Zerøbyte Business is",
@@ -217,7 +217,7 @@
       ],
       [
         "Our name",
-        "Sephry Tech is the current name of the organisation formerly called Codex Tech Foundation. Only the name has changed."
+        "The company behind Zerøbyte Business is Sephry Tech, also known legally as Sephry Tech Corp."
       ],
       [
         "Contact us",

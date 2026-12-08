@@ -34,14 +34,13 @@ const brand = 'Zerøbyte Business'
 // Who builds the product: one file (src/lib/brand.json) shared with the app, so the name is identical everywhere.
 const brandData = JSON.parse(await readFile(new URL('../src/lib/brand.json', import.meta.url), 'utf8'))
 const builderName = brandData.builder.name
-const formerName = brandData.builder.formerName
-const builtBy = `${brand} is built by ${builderName}, formerly known as ${formerName}.`
+const legalName = (brandData.builder.legalName ?? '').trim()
+const builtBy = `${brand} is built by ${builderName}.`
 const httpsUrl = (value) => (/^https:\/\/[^\s"<>]+$/.test((value ?? '').trim()) ? value.trim() : '')
 // Optional: the builder's own website and public profiles (LinkedIn, X, Facebook, ...). They tell search engines and AI tools
 // that these accounts and this site are the same organisation.
 const builderUrl = httpsUrl(process.env.VITE_BUILDER_URL)
 const sameAs = (process.env.VITE_BUILDER_SAME_AS ?? '').split(',').map(httpsUrl).filter(Boolean).slice(0, 12)
-const legalCompany = (process.env.VITE_COMPANY_NAME ?? '').trim()
 // A backup deployment (for example a second host kept for emergencies) sets VITE_NOINDEX=true: every page tells search
 // engines not to list it, and no sitemap is published, so only the main address is ever indexed. Crawling stays allowed
 // on purpose: Google has to be able to read the noindex tag to obey it.
@@ -85,7 +84,7 @@ if (siteUrl && !backup) {
     .join('\n')
   await writeFile(
     'dist/llms.txt',
-    `# ${brand}\n\n> ${brand} is business software for recording sales, stock, customers, expenses, receipts and invoices in naira, with daily and weekly reports. ${builtBy}\n\n## Who builds it\n\n${builderName} (formerly ${formerName})${builderUrl ? ` - ${builderUrl}` : ''}\n\n## Pages\n\n${pages}\n`,
+    `# ${brand}\n\n> ${brand} is business software for recording sales, stock, customers, expenses, receipts and invoices in naira, with daily and weekly reports. ${builtBy}\n\n## Who builds it\n\n${builderName}${builderUrl ? ` - ${builderUrl}` : ''}\n\n## Pages\n\n${pages}\n`,
   )
 }
 
@@ -118,13 +117,12 @@ function jsonLd(path) {
       '@type': 'Organization',
       '@id': `${siteUrl}/#org`,
       name: builderName,
-      alternateName: [formerName],
       description: builtBy,
       url: builderUrl || siteUrl,
       logo: `${siteUrl}/icon-512.png`,
       brand: { '@type': 'Brand', name: brand },
       ...(sameAs.length ? { sameAs } : {}),
-      ...(legalCompany && !legalCompany.includes(builderName) ? { legalName: legalCompany } : {}),
+      ...(legalName ? { legalName } : {}),
     },
     { '@type': 'WebSite', '@id': `${siteUrl}/#site`, name: brand, url: siteUrl, publisher: { '@id': `${siteUrl}/#org` }, inLanguage: 'en-NG' },
   ]
@@ -235,8 +233,8 @@ await writeFile(
 )
 
 // Launch check: the legal pages read these. Warn loudly at build time if any is missing.
-const missingLegal = ['VITE_COMPANY_NAME', 'VITE_COMPANY_ADDRESS', 'VITE_SUPPORT_EMAIL'].filter((name) => !(process.env[name] ?? '').trim())
+const missingLegal = ['VITE_COMPANY_ADDRESS', 'VITE_SUPPORT_EMAIL'].filter((name) => !(process.env[name] ?? '').trim())
 if (missingLegal.length)
   console.warn(
-    `\n[prepare-pages] Missing ${missingLegal.join(', ')}. The Terms and Privacy pages will show no company name, address or email until these are set in your hosting environment variables.\n`,
+    `\n[prepare-pages] Missing ${missingLegal.join(', ')}. The Terms and Privacy pages will show no company address or email until these are set in your hosting environment variables.\n`,
   )
