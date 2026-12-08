@@ -2407,3 +2407,281 @@
     padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px) * 0);
   }
 }
+
+/* ---------- Invoices and split payment ---------- */
+.app.shell .invoice-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+}
+.app.shell .invoice-summary .panel {
+  display: grid;
+  gap: 4px;
+  padding: 16px 18px;
+}
+.app.shell .invoice-summary strong {
+  font-size: 26px;
+  letter-spacing: -0.02em;
+}
+.app.shell .invoice-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px 0;
+}
+.app.shell .invoice-toolbar input[type='search'] {
+  flex: 1 1 220px;
+  max-width: 320px;
+}
+.app.shell .invoice-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.app.shell .invoice-filters .text-btn.active {
+  background: var(--accent-soft, rgba(20, 164, 87, 0.12));
+  border-radius: 999px;
+  font-weight: 800;
+}
+.app.shell .invoice-form,
+.app.shell .invoice-detail {
+  display: grid;
+  gap: 16px;
+}
+.app.shell .invoice-lines {
+  display: grid;
+  gap: 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  padding: 12px;
+}
+.app.shell .invoice-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 76px 110px auto auto;
+  align-items: end;
+  gap: 8px;
+}
+.app.shell .invoice-line-total {
+  min-width: 84px;
+  padding-bottom: 10px;
+  text-align: right;
+}
+.app.shell .invoice-quick {
+  display: flex;
+  gap: 6px;
+}
+.app.shell .invoice-totals {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 18px;
+  margin-left: auto;
+  width: min(100%, 320px);
+  font-variant-numeric: tabular-nums;
+}
+.app.shell .invoice-totals strong {
+  text-align: right;
+}
+.app.shell .invoice-grand {
+  padding-top: 8px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 17px;
+  font-weight: 800;
+}
+.app.shell .invoice-form-actions,
+.app.shell .invoice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.app.shell .invoice-detail-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.app.shell .invoice-detail-head h2 {
+  margin: 0 8px 0 0;
+  display: inline;
+}
+.app.shell .invoice-payments {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.app.shell .invoice-payments li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.app.shell .invoice-pay {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  align-items: end;
+  padding: 12px;
+  border: 1px dashed var(--line-soft);
+  border-radius: 12px;
+}
+.app.shell .invoice-pay .invoice-form-actions {
+  grid-column: 1 / -1;
+}
+.app.shell tr.selected {
+  background: var(--accent-soft, rgba(20, 164, 87, 0.08));
+}
+@media (max-width: 640px) {
+  .app.shell .invoice-line {
+    grid-template-columns: 1fr 1fr;
+  }
+  .app.shell .invoice-line > label:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Split payment on the sale screen */
+.app.shell .split-pay {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+}
+.app.shell .split-row {
+  display: grid;
+  grid-template-columns: minmax(90px, 1fr) minmax(100px, 1.2fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.app.shell .split-left {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 800;
+}
+.app.shell .split-left.ok {
+  color: var(--accent, #14a457);
+}
+.app.shell .split-left.bad {
+  color: var(--danger, #b91c1c);
+}
+.app.shell .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Customer-facing invoice page (/?invoice=...) */
+.public-invoice {
+  box-sizing: border-box;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  color: var(--text, #1b1f1d);
+}
+.public-invoice-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.public-invoice-head img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+.public-invoice-head h1 {
+  margin: 0;
+  font-size: 22px;
+}
+.public-invoice-head small,
+.public-invoice-head em {
+  display: block;
+  color: var(--muted, #55655c);
+}
+.public-invoice-card {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--line-soft, #dfe5e1);
+  border-radius: 16px;
+  background: var(--surface, #fff);
+}
+.public-invoice-title {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.public-invoice-title h2 {
+  margin: 0 0 4px;
+}
+.public-invoice-title small {
+  display: block;
+  color: var(--muted, #55655c);
+}
+.public-invoice-status.paid {
+  color: #087a42;
+}
+.public-invoice-status.overdue {
+  color: #b91c1c;
+}
+.public-invoice-pay {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(20, 164, 87, 0.08);
+}
+.public-invoice-pay p {
+  margin: 6px 0 0;
+  white-space: pre-line;
+}
+.public-invoice .invoice-totals {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 18px;
+  margin-left: auto;
+  width: min(100%, 320px);
+}
+.public-invoice .invoice-totals strong {
+  text-align: right;
+}
+.public-invoice .invoice-grand {
+  padding-top: 8px;
+  border-top: 1px solid var(--line-soft, #dfe5e1);
+  font-size: 17px;
+  font-weight: 800;
+}
+.public-invoice .invoice-payments {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.public-invoice .invoice-payments li {
+  display: flex;
+  justify-content: space-between;
+}
+.public-invoice table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.public-invoice th,
+.public-invoice td {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--line-soft, #dfe5e1);
+  text-align: left;
+}
+.public-invoice footer {
+  margin-top: 16px;
+  text-align: center;
+  color: var(--muted, #55655c);
+}
+@media print {
+  .public-invoice-actions {
+    display: none;
+  }
+}

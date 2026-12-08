@@ -16,6 +16,7 @@ import { AdminMfaStep } from './features/auth/AdminMfa'
 import { Landing } from './features/public/Landing'
 import { LegalPage } from './features/public/LegalPage'
 import { SupportPage } from './features/public/SupportPage'
+import { PublicInvoice } from './features/public/PublicInvoice'
 import { StatusPage } from './features/public/StatusPage'
 import { CookieConsent } from './components/CookieConsent'
 import { startGoogleAnalytics, trackPageView } from './lib/googleAnalytics'
@@ -142,12 +143,21 @@ function App() {
     return () => data.subscription.unsubscribe()
   }, [adminEntry, checkAdminAccess])
 
+  // A customer opening the link on an invoice (/?invoice=<token>) sees only that invoice: no sign-in, not indexed, no cookie banner.
+  const invoiceToken = (() => {
+    try {
+      const value = new URLSearchParams(window.location.search).get('invoice')
+      return value && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value) ? value : null
+    } catch {
+      return null
+    }
+  })()
   // Signed in at the landing or sign-in address: go to the page they were heading for (or the Overview), replacing
   // that history entry so Back never returns to a screen that only exists for signed-out visitors.
   useEffect(() => {
-    if (!sessionReady || adminEntry || !signedIn || recovering || tokenPending) return
+    if (!sessionReady || adminEntry || !signedIn || recovering || tokenPending || invoiceToken) return
     if (path === '/' || path === '/auth') replaceTo(takeReturnPath())
-  }, [sessionReady, adminEntry, signedIn, recovering, tokenPending, path])
+  }, [sessionReady, adminEntry, signedIn, recovering, tokenPending, path, invoiceToken])
   // Signed out on an app address (expired session, or a bookmarked page): sign in first, then come back here.
   // A deliberate sign-out goes to the landing page instead.
   useEffect(() => {
@@ -191,7 +201,8 @@ function App() {
   // signed-in workspace (which shares the home address) are marked noindex.
   const indexable =
     ['/', '/promoters', '/guide', '/support', '/status', '/privacy', '/terms', '/cookies', '/about'].includes(path) &&
-    !(path === '/' && signedIn)
+    !(path === '/' && signedIn) &&
+    !invoiceToken
   useEffect(() => {
     if (!adminEntry) setRobots(indexable ? 'index' : 'noindex')
   }, [adminEntry, indexable])
@@ -202,10 +213,12 @@ function App() {
   const showCookieChoice =
     sessionReady &&
     !adminEntry &&
+    !invoiceToken &&
     publicPage &&
     (!signedIn ||
       ['/guide', '/privacy', '/terms', '/cookies', '/about', '/support', '/status', '/promoters'].includes(path))
   const content = (() => {
+    if (invoiceToken && !adminEntry) return <PublicInvoice token={invoiceToken} />
     if (!sessionReady) return <WorkspaceSkeleton />
     if (path === '/terms' || path === '/privacy' || path === '/cookies' || path === '/about')
       return <LegalPage type={path.slice(1) as 'terms' | 'privacy' | 'cookies' | 'about'} navigate={navigate} />

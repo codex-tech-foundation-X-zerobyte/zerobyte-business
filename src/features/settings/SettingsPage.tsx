@@ -41,6 +41,7 @@ export function SettingsPage({
     logo_url: '',
     receipt_prefix: '',
     tax_rate: '0',
+    payment_details: '',
   })
   const [saved, setSaved] = useState<boolean | null>(null) /* null: untouched, false: unsaved edits, true: just saved */
   const [error, setError] = useState('')
@@ -245,7 +246,7 @@ export function SettingsPage({
   useEffect(() => {
     supabase
       ?.from('organizations')
-      .select('name,tagline,address,phone,email,website,logo_url,receipt_prefix,tax_rate')
+      .select('name,tagline,address,phone,email,website,logo_url,receipt_prefix,tax_rate,payment_details')
       .eq('id', orgId)
       .single()
       .then(({ data }) =>
@@ -259,6 +260,7 @@ export function SettingsPage({
           logo_url: normalizeLogoUrl(data?.logo_url),
           receipt_prefix: data?.receipt_prefix ?? '',
           tax_rate: String(data?.tax_rate ?? 0),
+          payment_details: data?.payment_details ?? '',
         }),
       )
   }, [orgId])
@@ -277,6 +279,7 @@ export function SettingsPage({
     const payload = {
       ...form,
       tagline: form.tagline.trim() || null,
+      payment_details: form.payment_details.trim() || null,
       receipt_prefix: form.receipt_prefix.toUpperCase(),
       tax_rate: Math.min(100, Math.max(0, Number(form.tax_rate) || 0)),
     }
@@ -286,6 +289,7 @@ export function SettingsPage({
       setForm({
         ...form,
         tagline: form.tagline.trim(),
+        payment_details: form.payment_details.trim(),
         receipt_prefix: payload.receipt_prefix,
         tax_rate: String(payload.tax_rate),
       })
@@ -553,6 +557,29 @@ export function SettingsPage({
                           setSaved(false)
                         }}
                         placeholder="https://business.com"
+                      />
+                    </label>
+                  </div>
+                </section>
+                <section className="settings-card">
+                  <header>
+                    <h3>Payment details</h3>
+                    <p>
+                      Printed on invoices so customers know how to pay you (bank name, account number, account name).
+                    </p>
+                  </header>
+                  <div className="settings-grid">
+                    <label className="settings-field wide">
+                      How should customers pay you? <span className="optional">optional</span>
+                      <textarea
+                        rows={3}
+                        maxLength={500}
+                        value={form.payment_details}
+                        onChange={(e) => {
+                          setForm({ ...form, payment_details: e.target.value })
+                          setSaved(false)
+                        }}
+                        placeholder={'e.g. GTBank, 0123456789, Mama Put Stores'}
                       />
                     </label>
                   </div>

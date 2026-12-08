@@ -44,24 +44,67 @@ export function Expenses({ orgId }: { orgId: string }) {
     description: '',
   })
   const [error, setError] = useState('')
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [openSignal, setOpenSignal] = useState(0)
+  const blank = {
+    title: '',
+    category: 'General',
+    amount: '',
+    expense_date: new Date().toISOString().slice(0, 10),
+    payment_method: 'cash',
+    description: '',
+  }
   const load = useCallback(() => {
     void list.reload()
   }, [list])
-  async function add(event: React.FormEvent) {
+  async function save(event: React.FormEvent) {
     event.preventDefault()
     if (!supabase) return
-    const { error: result } = await supabase.from('expenses').insert({
-      organization_id: orgId,
-      title: form.title,
-      category: form.category,
+    setError('')
+    const values = {
+      title: form.title.trim(),
+      category: form.category.trim() || 'General',
       amount: Number(form.amount),
       expense_date: form.expense_date,
       payment_method: form.payment_method,
-      description: form.description || null,
-    })
+      description: form.description.trim() || null,
+    }
+    const { error: result } = editingId
+      ? await supabase.from('expenses').update(values).eq('id', editingId).eq('organization_id', orgId)
+      : await supabase.from('expenses').insert({ organization_id: orgId, ...values })
     if (result) setError(result.message)
     else {
-      setForm({ ...form, title: '', amount: '', description: '' })
+      setForm(editingId ? blank : { ...form, title: '', amount: '', description: '' })
+      setEditingId(null)
+      load()
+    }
+  }
+  function startEdit(row: ExpenseRow) {
+    setForm({
+      title: row.title,
+      category: row.category,
+      amount: String(Number(row.amount)),
+      expense_date: row.expense_date,
+      payment_method: row.payment_method ?? 'cash',
+      description: row.description ?? '',
+    })
+    setEditingId(row.id)
+    setError('')
+    setOpenSignal((value) => value + 1)
+  }
+  async function remove(row: ExpenseRow) {
+    if (
+      !supabase ||
+      !window.confirm(`Delete "${row.title}" (₦${Number(row.amount).toLocaleString('en-NG')})? This cannot be undone.`)
+    )
+      return
+    const { error: result } = await supabase.from('expenses').delete().eq('id', row.id).eq('organization_id', orgId)
+    if (result) setError(result.message)
+    else {
+      if (editingId === row.id) {
+        setEditingId(null)
+        setForm(blank)
+      }
       load()
     }
   }
@@ -72,8 +115,18 @@ export function Expenses({ orgId }: { orgId: string }) {
         title="See where money goes."
         description="See costs next to the work they support."
       />
-      <FormDisclosure featured label="Record expense">
-        <form className="panel record-form three" onSubmit={add}>
+      <FormDisclosure
+        featured
+        label="Record expense"
+        heading={editingId ? 'Edit expense' : undefined}
+        openSignal={openSignal}
+        forceOpen={Boolean(editingId)}
+        onClose={() => {
+          setEditingId(null)
+          setForm(blank)
+        }}
+      >
+        <form className="panel record-form three" onSubmit={save}>
           <div>
             <label>
               Expense title
@@ -145,7 +198,7 @@ export function Expenses({ orgId }: { orgId: string }) {
             </label>
           </div>
           <button className="primary">
-            <Plus size={16} /> Add expense
+            <Plus size={16} /> {editingId ? 'Save changes' : 'Add expense'}
           </button>
           {error && <div className="form-error">{error}</div>}
         </form>
@@ -169,12 +222,15 @@ export function Expenses({ orgId }: { orgId: string }) {
                     <th>Date</th>
                     <th>Paid via</th>
                     <th>Amount</th>
+                    <th>
+                      <span className="sr-only">Actions</span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   <DayGroups
                     groups={groupByDate(rows, (row) => row.expense_date)}
-                    colSpan={5}
+                    colSpan={6}
                     dayTotals={dayTotals}
                     summary={(_day, known, dayRows) => {
                       const n = known ? known.count : dayRows.length
@@ -191,6 +247,14 @@ export function Expenses({ orgId }: { orgId: string }) {
                         <td>{row.expense_date}</td>
                         <td>{row.payment_method || '—'}</td>
                         <td className="amount">₦{Number(row.amount).toLocaleString('en-NG')}</td>
+                        <td>
+                          <button type="button" className="text-btn" onClick={() => startEdit(row)}>
+                            Edit
+                          </button>
+                          <button type="button" className="text-btn danger-text" onClick={() => void remove(row)}>
+                            Delete
+                          </button>
+                        </td>
                       </tr>
                     )}
                   />

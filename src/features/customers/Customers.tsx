@@ -12,7 +12,17 @@ import {
 import { supabase } from '../../lib/supabase'
 import { type CustomerRow } from '../../lib/types'
 
-export function Customers({ orgId, search, scope }: { orgId: string; search: string; scope: OfflineScope | null }) {
+export function Customers({
+  orgId,
+  search,
+  scope,
+  canDelete = false,
+}: {
+  orgId: string
+  search: string
+  scope: OfflineScope | null
+  canDelete?: boolean
+}) {
   const emptyForm = { name: '', email: '', phone: '', address: '' }
   const [form, setForm] = useState(emptyForm)
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -67,6 +77,20 @@ export function Customers({ orgId, search, scope }: { orgId: string; search: str
   useEffect(() => {
     void loadBalances(rows.filter((row) => !row.pending && !(row.id in balances)).map((row) => row.id))
   }, [rows, balances, loadBalances])
+  // The database refuses to delete a customer who has sales, invoices or payments, so a debt can never disappear.
+  async function remove(customerId: string, customerName: string) {
+    if (!supabase || !window.confirm(`Delete ${customerName}? This cannot be undone.`)) return
+    if (!navigator.onLine) {
+      setError('Reconnect to delete a customer.')
+      return
+    }
+    const { error: result } = await supabase.rpc('delete_customer', { target_org: orgId, target_customer: customerId })
+    if (result) setError(result.message)
+    else {
+      setError('')
+      void list.reload()
+    }
+  }
   async function recordPayment(customerId: string, customerName: string) {
     if (!supabase) return
     const outstanding = balances[customerId] ?? 0
@@ -273,7 +297,7 @@ export function Customers({ orgId, search, scope }: { orgId: string; search: str
                     <th>Name</th>
                     <th>Email</th>
                     <th>Phone</th>
-                    <th>Balance owed</th>
+                    <th title="Credit sales and unpaid invoices, minus what they have paid back">Balance owed</th>
                     <th>Actions</th>
                   </tr>
                 </thead>
@@ -318,6 +342,16 @@ export function Customers({ orgId, search, scope }: { orgId: string; search: str
                               onClick={() => recordPayment(row.id, row.name)}
                             >
                               Record payment
+                            </button>
+                          )}
+                          {canDelete && (
+                            <button
+                              type="button"
+                              className="text-btn danger-text"
+                              disabled={row.pending}
+                              onClick={() => void remove(row.id, row.name)}
+                            >
+                              Delete
                             </button>
                           )}
                         </td>

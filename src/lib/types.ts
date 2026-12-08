@@ -76,11 +76,13 @@ export type ReceiptRow = {
   id: string
   customer_id?: string | null
   receipt_number: string | null
+  status?: string
   total: number
   tax_amount: number
   discount_amount?: number | null
   payment_method: string
   created_at: string
+  sale_payments?: { method: string; amount: number }[]
   customer: { name: string; phone: string | null; email: string | null; address?: string | null } | null
   sale_items: {
     id: string

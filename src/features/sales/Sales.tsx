@@ -30,6 +30,22 @@ const PAYMENT_OPTIONS = [
   { value: 'other', label: 'Other' },
 ]
 
+// The ways a split payment can be divided (no 'Split' itself, and no nesting).
+const SPLIT_METHODS = PAYMENT_OPTIONS.filter((option) => option.value !== 'mixed')
+type SplitAmounts = Record<string, string>
+const round2 = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100
+
+// A sale saved offline is checked against the VAT rate at the moment it syncs, which may differ from the rate on this
+// device. So the largest non-credit part is sent as "the rest" and the server works out its exact amount.
+function withRest(entries: { method: string; amount: number }[]) {
+  const pick = entries.reduce(
+    (best, entry, index) =>
+      entry.method !== 'credit' && (best < 0 || entry.amount > entries[best].amount) ? index : best,
+    -1,
+  )
+  return entries.map((entry, index) => (index === pick ? { method: entry.method, rest: true } : entry))
+}
+
 export function Sales({ orgId, scope }: { orgId: string; scope: OfflineScope | null }) {
   const { branchId, branches } = useBranch()
   const [products, setProducts] = useState<ProductRow[]>([])
@@ -42,13 +58,15 @@ export function Sales({ orgId, scope }: { orgId: string; scope: OfflineScope | n
   const [draftLoaded, setDraftLoaded] = useState(false)
   const [paymentMethod, setPaymentMethod] = useState('cash')
   const [discount, setDiscount] = useState('')
+  const [taxRate, setTaxRate] = useState(0)
+  const [split, setSplit] = useState<SplitAmounts>({})
   const [submitting, setSubmitting] = useState(false)
   const submittingRef = useRef(false)
   const operationRef = useRef<ReturnType<typeof newOfflineOperationId> | null>(null)
   // A new cart/customer/discount/payment is a new sale, so it gets a new operation id.
   useEffect(() => {
     operationRef.current = null
-  }, [cart, customer, discount, paymentMethod])
+  }, [cart, customer, discount, paymentMethod, split])
   useEffect(() => {
     if (!scope) return
     setDraftLoaded(false)
@@ -114,6 +132,32 @@ export function Sales({ orgId, scope }: { orgId: string; scope: OfflineScope | n
       active = false
     }
   }, [orgId, scope])
+  // The business's VAT rate, so the split can add up to what the customer really owes. A copy is kept on the device
+  // for when the shop is offline.
+  useEffect(() => {
+    const key = `zb-tax-rate:${orgId}`
+    try {
+      const saved = Number(window.localStorage.getItem(key))
+      setTaxRate(Number.isFinite(saved) && saved > 0 ? saved : 0)
+    } catch {
+      /* storage unavailable */
+    }
+    if (!supabase || !navigator.onLine) return
+    void supabase
+      .from('organizations')
+      .select('tax_rate')
+      .eq('id', orgId)
+      .single()
+      .then(({ data }) => {
+        const rate = Number(data?.tax_rate ?? 0)
+        setTaxRate(rate)
+        try {
+          window.localStorage.setItem(key, String(rate))
+        } catch {
+          /* ignore */
+        }
+      })
+  }, [orgId])
   useEffect(() => {
     if (scope && draftLoaded) void saveSaleDraft(scope, { cart, customer })
   }, [cart, customer, draftLoaded, scope])
@@ -123,7 +167,8 @@ export function Sales({ orgId, scope }: { orgId: string; scope: OfflineScope | n
   const selectedCustomer = customers.find((row) => row.id === customer)
   const customerReady = Boolean(customer) && !selectedCustomer?.pending
   // 'On credit' adds to a registered customer's running balance, so it cannot be used without one.
-  const creditNeedsCustomer = paymentMethod === 'credit' && customer === WALK_IN
+  const creditNeedsCustomer =
+    customer === WALK_IN && (paymentMethod === 'credit' || (paymentMethod === 'mixed' && Number(split.credit) > 0))
   function addToCart() {
     if (!customerReady) {
       setMessage('Choose a customer before adding items.')
@@ -163,6 +208,10 @@ export function Sales({ orgId, scope }: { orgId: string; scope: OfflineScope | n
       setMessage('Credit sales need a registered customer. Choose a customer or change the payment method.')
       return
     }
+    if (splitProblem) {
+      setMessage(splitProblem)
+      return
+    }
     if (!supabase || !scope || !cart.length) return
     submittingRef.current = true
     setSubmitting(true)
@@ -178,6 +227,11 @@ export function Sales({ orgId, scope }: { orgId: string; scope: OfflineScope | n
       target_branch: branchId,
       target_payment_method: paymentMethod,
       discount_amount: discountAmount,
+      target_payments: paymentMethod === 'mixed' ? splitEntries : null,
+    }
+    const offlinePayload = {
+      ...payload,
+      target_payments: payload.target_payments ? withRest(payload.target_payments) : null,
     }
     const finish = async (text: string) => {
       const nextProducts = products.map((product) => {
@@ -190,13 +244,14 @@ export function Sales({ orgId, scope }: { orgId: string; scope: OfflineScope | n
       setCustomer('')
       setPaymentMethod('cash')
       setDiscount('')
+      setSplit({})
       await clearSaleDraft(scope)
       operationRef.current = null
       setMessage(text)
     }
     try {
       if (!navigator.onLine) {
-        await enqueueOfflineOperation(scope, 'sale', payload, operationId)
+        await enqueueOfflineOperation(scope, 'sale', offlinePayload, operationId)
         await finish(
           'Sale saved offline. It will sync when you reconnect and the server will re-check stock and totals.',
         )
@@ -208,7 +263,7 @@ export function Sales({ orgId, scope }: { orgId: string; scope: OfflineScope | n
         return
       }
       if (/network|fetch|offline|failed to send/i.test(error.message)) {
-        await enqueueOfflineOperation(scope, 'sale', payload, operationId)
+        await enqueueOfflineOperation(scope, 'sale', offlinePayload, operationId)
         await finish('Connection lost. Sale saved offline and will sync automatically.')
         return
       }
@@ -223,6 +278,24 @@ export function Sales({ orgId, scope }: { orgId: string; scope: OfflineScope | n
     0,
   )
   const netTotal = Math.max(0, total - (Number(discount) || 0))
+  // What the customer owes: the discounted total plus VAT (the database works it out the same way).
+  const taxAmount = round2((netTotal * taxRate) / 100)
+  const due = round2(netTotal + taxAmount)
+  const splitEntries = SPLIT_METHODS.map((option) => ({
+    method: option.value,
+    amount: round2(Number(split[option.value]) || 0),
+  })).filter((entry) => entry.amount > 0)
+  const splitLeft = round2(due - splitEntries.reduce((sum, entry) => sum + entry.amount, 0))
+  const splitProblem =
+    paymentMethod !== 'mixed'
+      ? ''
+      : splitEntries.length < 2
+        ? 'A split payment needs amounts for at least two payment methods. Choose a single method if only one was used.'
+        : Math.abs(splitLeft) > 0.005
+          ? splitLeft > 0
+            ? `The split is ₦${splitLeft.toLocaleString('en-NG')} short of the total.`
+            : `The split is ₦${Math.abs(splitLeft).toLocaleString('en-NG')} more than the total.`
+          : ''
   return (
     <div className="page sales-page">
       {branches.length > 1 && !branchId && (
@@ -346,6 +419,55 @@ export function Sales({ orgId, scope }: { orgId: string; scope: OfflineScope | n
               </label>
             ))}
           </fieldset>
+          {paymentMethod === 'mixed' && (
+            <div className="split-pay" role="group" aria-label="Split the payment">
+              <small className="field-help">
+                Enter how much was paid with each method. They must add up to the total.
+              </small>
+              {SPLIT_METHODS.map((option) => {
+                const disabled = option.value === 'credit' && customer === WALK_IN
+                return (
+                  <div className="split-row" key={option.value}>
+                    <label htmlFor={`split-${option.value}`}>{option.label}</label>
+                    <input
+                      id={`split-${option.value}`}
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      inputMode="decimal"
+                      disabled={disabled}
+                      value={split[option.value] ?? ''}
+                      onChange={(e) => setSplit({ ...split, [option.value]: e.target.value })}
+                      placeholder={disabled ? 'Needs a customer' : '₦0'}
+                    />
+                    <button
+                      type="button"
+                      className="text-btn"
+                      disabled={disabled || splitLeft <= 0}
+                      onClick={() =>
+                        setSplit({
+                          ...split,
+                          [option.value]: String(round2((Number(split[option.value]) || 0) + splitLeft)),
+                        })
+                      }
+                    >
+                      Rest
+                    </button>
+                  </div>
+                )
+              })}
+              {splitProblem && <small className="field-help">{splitProblem}</small>}
+              <div
+                className={`split-left ${Math.abs(splitLeft) <= 0.005 && splitEntries.length > 1 ? 'ok' : 'bad'}`}
+                aria-live="polite"
+              >
+                <span>
+                  {splitLeft > 0.005 ? 'Still to allocate' : splitLeft < -0.005 ? 'Over by' : 'Fully allocated'}
+                </span>
+                <strong>₦{Math.abs(splitLeft).toLocaleString('en-NG')}</strong>
+              </div>
+            </div>
+          )}
           {paymentMethod === 'credit' && (
             <small className="field-help">
               {customer === WALK_IN
@@ -365,9 +487,15 @@ export function Sales({ orgId, scope }: { orgId: string; scope: OfflineScope | n
               <strong>-₦{Math.min(Number(discount), total).toLocaleString('en-NG')}</strong>
             </div>
           )}
+          {taxRate > 0 && (
+            <div className="sale-total">
+              <span>VAT / tax ({taxRate}%)</span>
+              <strong>₦{taxAmount.toLocaleString('en-NG')}</strong>
+            </div>
+          )}
           <div className="sale-total sale-total-grand">
             <span>Total</span>
-            <strong>₦{netTotal.toLocaleString('en-NG')}</strong>
+            <strong>₦{due.toLocaleString('en-NG')}</strong>
           </div>
           {message && (
             <div className="form-success" role="status" aria-live="polite">
@@ -376,7 +504,7 @@ export function Sales({ orgId, scope }: { orgId: string; scope: OfflineScope | n
           )}
           <button
             className="primary"
-            disabled={!cart.length || !customerReady || submitting || creditNeedsCustomer}
+            disabled={!cart.length || !customerReady || submitting || creditNeedsCustomer || Boolean(splitProblem)}
             aria-busy={submitting}
           >
             {submitting ? 'Completing…' : 'Complete sale'}

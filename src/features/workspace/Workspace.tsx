@@ -318,18 +318,19 @@ export function Workspace({
                     </div>
                   }
                 >
-                <FeatureView
-                  view={view}
-                  orgId={orgId}
-                  search={search}
-                  scope={offlineScope}
-                  themeDark={dark}
-                  onThemeChange={changeTheme}
-                  initialSettingsTab={settingsTab}
-                  billingRefreshKey={payment.refreshKey}
-                  access={access}
-                  onSettingsTabChange={(tab) => go('Settings', tab ?? undefined)}
-                />
+                  <FeatureView
+                    canManage={!workerMode}
+                    view={view}
+                    orgId={orgId}
+                    search={search}
+                    scope={offlineScope}
+                    themeDark={dark}
+                    onThemeChange={changeTheme}
+                    initialSettingsTab={settingsTab}
+                    billingRefreshKey={payment.refreshKey}
+                    access={access}
+                    onSettingsTabChange={(tab) => go('Settings', tab ?? undefined)}
+                  />
                 </Suspense>
               </PageSearchContext.Provider>
             )}
@@ -483,7 +484,9 @@ function FeatureView({
   billingRefreshKey,
   access,
   onSettingsTabChange,
+  canManage = false,
 }: {
+  canManage?: boolean
   onSettingsTabChange?: (tab: SettingsTab | null) => void
   access?: SubscriptionAccess | null
   billingRefreshKey?: number
@@ -497,11 +500,11 @@ function FeatureView({
 }) {
   if (view === 'Inventory') return <Inventory orgId={orgId} search={search} />
   if (view === 'Purchase Orders') return <PurchaseOrders orgId={orgId} />
-  if (view === 'Customers') return <Customers orgId={orgId} search={search} scope={scope} />
+  if (view === 'Customers') return <Customers orgId={orgId} search={search} scope={scope} canDelete={canManage} />
   if (view === 'Expenses') return <Expenses orgId={orgId} />
   if (view === 'Records') return <Records orgId={orgId} search={search} />
   if (view === 'Sales') return <Sales orgId={orgId} scope={scope} />
-  if (view === 'Receipts') return <Receipts orgId={orgId} />
+  if (view === 'Receipts') return <Receipts orgId={orgId} canRefund={canManage} />
   if (view === 'Invoices') return <Invoices orgId={orgId} />
   if (view === 'Reports') return <Reports orgId={orgId} />
   if (view === 'Branches') return <Branches orgId={orgId} />

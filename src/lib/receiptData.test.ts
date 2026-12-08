@@ -54,3 +54,25 @@ describe('businessContactLine', () => {
     )
   })
 })
+
+import { describePayment } from './receiptData'
+describe('describePayment', () => {
+  it('lists each part of a split', () => {
+    expect(
+      describePayment(
+        {
+          payment_method: 'mixed',
+          sale_payments: [
+            { method: 'cash', amount: 5000 },
+            { method: 'transfer', amount: 3000 },
+          ],
+        },
+        'NGN',
+      ),
+    ).toBe('Split: Cash NGN 5,000 + Bank transfer NGN 3,000')
+  })
+  it('says "Split payment" for old sales with no amounts, and names a single method', () => {
+    expect(describePayment({ payment_method: 'mixed', sale_payments: [] }, 'NGN')).toBe('Split payment')
+    expect(describePayment({ payment_method: 'mobile_money' }, 'NGN')).toBe('Mobile money')
+  })
+})

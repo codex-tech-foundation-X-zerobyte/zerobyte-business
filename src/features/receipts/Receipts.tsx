@@ -2,7 +2,12 @@ import { X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { EmptyInline, PageIntro, TableSkeleton } from '../../components/ui'
 import { amountInWords, normalizeLogoUrl, paymentMethodLabel } from '../../lib/format'
-import { businessContactLine, describeReceiptCustomer, normalizeReceiptRow } from '../../lib/receiptData'
+import {
+  businessContactLine,
+  describePayment,
+  describeReceiptCustomer,
+  normalizeReceiptRow,
+} from '../../lib/receiptData'
 import type { ReceiptPdfData } from '../../lib/receiptPdf'
 import { groupByDay } from '../../lib/recordPeriods'
 import { supabase } from '../../lib/supabase'
@@ -27,7 +32,7 @@ function readPaper(): Paper {
   }
 }
 
-export function Receipts({ orgId }: { orgId: string }) {
+export function Receipts({ orgId, canRefund = false }: { orgId: string; canRefund?: boolean }) {
   const timezone = useOrgTimezone(orgId)
   const [paper, setPaper] = useState<Paper>(readPaper)
   const [rows, setRows] = useState<ReceiptRow[]>([])
@@ -55,7 +60,7 @@ export function Receipts({ orgId }: { orgId: string }) {
       supabase
         .from('sales')
         .select(
-          'id,customer_id,receipt_number,total,tax_amount,discount_amount,payment_method,created_at,customer:customers(name,phone,email,address),sale_items(id,quantity,unit_price,line_total,products(name,sku))',
+          'id,customer_id,receipt_number,status,total,tax_amount,discount_amount,payment_method,created_at,customer:customers(name,phone,email,address),sale_payments(method,amount),sale_items(id,quantity,unit_price,line_total,products(name,sku))',
         )
         .eq('organization_id', orgId)
         .order('created_at', { ascending: false })
@@ -91,7 +96,7 @@ export function Receipts({ orgId }: { orgId: string }) {
     return {
       receiptNumber: row.receipt_number ?? `RC-${row.id.slice(0, 8).toUpperCase()}`,
       createdAt: row.created_at,
-      paymentMethod: paymentMethodLabel(row.payment_method),
+      paymentMethod: describePayment(row, business.currency) ?? paymentMethodLabel(row.payment_method),
       subtotal: Number(row.total) + Number(row.discount_amount ?? 0),
       discountAmount: Number(row.discount_amount ?? 0),
       taxAmount: Number(row.tax_amount),
@@ -154,6 +159,29 @@ export function Receipts({ orgId }: { orgId: string }) {
       setPdfBusyId(null)
     }
   }
+  // Puts the items back in stock and takes the sale out of sales totals and the customer's credit balance.
+  async function refund(row: ReceiptRow) {
+    if (!supabase) return
+    const number = row.receipt_number ?? `RC-${row.id.slice(0, 8).toUpperCase()}`
+    const reason = window.prompt(
+      `Refund receipt ${number} (₦${(Number(row.total) + Number(row.tax_amount)).toLocaleString('en-NG')})?\nThe items go back into stock. This cannot be undone.\n\nReason (optional), then press OK:`,
+      '',
+    )
+    if (reason === null) return
+    setPdfBusyId(row.id)
+    const { error: result } = await supabase.rpc('refund_sale', {
+      target_org: orgId,
+      target_sale: row.id,
+      reason: reason.trim() || null,
+    })
+    if (result) setError(result.message)
+    else {
+      setError('')
+      setRows((current) => current.map((entry) => (entry.id === row.id ? { ...entry, status: 'refunded' } : entry)))
+      setPreview((current) => (current?.id === row.id ? { ...current, status: 'refunded' } : current))
+    }
+    setPdfBusyId(null)
+  }
   async function share(row: ReceiptRow) {
     setPdfBusyId(row.id)
     try {
@@ -199,7 +227,7 @@ export function Receipts({ orgId }: { orgId: string }) {
     const { data, error: result } = await supabase
       .from('sales')
       .select(
-        'id,customer_id,receipt_number,total,tax_amount,discount_amount,payment_method,created_at,customer:customers(name,phone,email,address),sale_items(id,quantity,unit_price,line_total,products(name,sku))',
+        'id,customer_id,receipt_number,status,total,tax_amount,discount_amount,payment_method,created_at,customer:customers(name,phone,email,address),sale_payments(method,amount),sale_items(id,quantity,unit_price,line_total,products(name,sku))',
       )
       .eq('organization_id', orgId)
       .order('created_at', { ascending: false })
@@ -270,7 +298,10 @@ export function Receipts({ orgId }: { orgId: string }) {
                     }
                     renderRow={(row) => (
                       <tr key={row.id}>
-                        <td className="mono">{row.receipt_number ?? `RC-${row.id.slice(0, 8).toUpperCase()}`}</td>
+                        <td className="mono">
+                          {row.receipt_number ?? `RC-${row.id.slice(0, 8).toUpperCase()}`}
+                          {row.status === 'refunded' && <span className="status refunded">Refunded</span>}
+                        </td>
                         <td>{describeReceiptCustomer(row).name}</td>
                         <td>
                           {new Date(row.created_at).toLocaleTimeString('en-NG', {
@@ -296,6 +327,15 @@ export function Receipts({ orgId }: { orgId: string }) {
                           <button className="text-btn" disabled={pdfBusyId === row.id} onClick={() => void share(row)}>
                             Share
                           </button>
+                          {canRefund && row.status === 'completed' && (
+                            <button
+                              className="text-btn danger-text"
+                              disabled={pdfBusyId === row.id}
+                              onClick={() => void refund(row)}
+                            >
+                              Refund
+                            </button>
+                          )}
                         </td>
                       </tr>
                     )}
@@ -426,7 +466,9 @@ export function Receipts({ orgId }: { orgId: string }) {
             <div className="receipt-detail-grid">
               <div className="receipt-payment">
                 <span>Payment method</span>
-                <strong>{paymentMethodLabel(preview.payment_method)}</strong>
+                <strong>
+                  {describePayment(preview, business.currency) ?? paymentMethodLabel(preview.payment_method)}
+                </strong>
               </div>
               <div className="receipt-words">
                 <small>AMOUNT IN WORDS</small>
