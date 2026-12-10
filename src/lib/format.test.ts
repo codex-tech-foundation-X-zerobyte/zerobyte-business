@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { paymentMethodLabel } from './format'
+import { amountInWords, paymentMethodLabel } from './format'
+
+describe('amountInWords', () => {
+  it('spells kobo out and never drops the second decimal', () => {
+    expect(amountInWords(1500.5)).toBe('One Thousand Five Hundred Naira and Fifty Kobo Only')
+    expect(amountInWords(100)).toBe('One Hundred Naira Only')
+    expect(amountInWords(0)).toBe('Zero Naira Only')
+  })
+})
 
 describe('paymentMethodLabel', () => {
   it('turns stored enum values into readable labels', () => {

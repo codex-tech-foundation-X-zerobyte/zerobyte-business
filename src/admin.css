@@ -293,7 +293,7 @@
 .wa {
   display: grid;
   grid-template-columns: 360px minmax(0, 1fr);
-  height: calc(100vh - 150px);
+  height: calc(100dvh - 150px);
   min-height: 520px;
   padding: 0 !important;
   overflow: hidden;
@@ -539,7 +539,7 @@
 @media (max-width: 860px) {
   .wa {
     grid-template-columns: minmax(0, 1fr);
-    height: calc(100vh - 130px);
+    height: calc(100dvh - 130px);
   }
   .wa-chat {
     display: none;

@@ -15,10 +15,14 @@ const COLOR = {
   bad: [180, 60, 50] as Rgb,
 }
 
-/** The built-in PDF fonts have no naira sign, so amounts print as "NGN 1,000" (same as the receipts). */
+/** The built-in PDF fonts have no naira sign, so amounts print as "NGN 1,000" (same as the receipts).
+ * Kobo show only when present, so PDF figures add up exactly like the on-screen report. */
 const pdfMoney = (value: number | string | null | undefined, currency: string) => {
-  const amount = Math.round(Number(value ?? 0))
-  return pdfSafe(`${currency}${amount < 0 ? ' -' : ' '}${Math.abs(amount).toLocaleString('en-NG')}`)
+  const amount = Number(value ?? 0)
+  const hasKobo = Math.round(Math.abs(amount) * 100) % 100 !== 0
+  return pdfSafe(
+    `${currency}${amount < 0 ? ' -' : ' '}${Math.abs(amount).toLocaleString('en-NG', { minimumFractionDigits: hasKobo ? 2 : 0, maximumFractionDigits: 2 })}`,
+  )
 }
 
 /**

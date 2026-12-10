@@ -104,6 +104,7 @@ export function NotificationCenter({ userId, orgId }: { userId: string; orgId: s
       .from('notifications')
       .update({ read_at: new Date().toISOString() })
       .eq('user_id', userId)
+      .eq('organization_id', orgId)
       .is('read_at', null)
     if (result) setError('Could not mark notifications as read.')
   }

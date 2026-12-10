@@ -879,6 +879,13 @@ th:last-child {
   box-shadow: 0 30px 90px #0007;
   animation: page-enter 0.25s ease both;
 }
+/* Launch audit 2026-12-10: 44px side padding leaves ~272px for the receipt
+   on a 360px phone. */
+@media (max-width: 480px) {
+  .receipt-preview {
+    padding: 24px 20px;
+  }
+}
 .receipt-close {
   position: absolute;
   right: 10px;

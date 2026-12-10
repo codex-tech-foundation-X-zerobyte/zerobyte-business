@@ -66,7 +66,12 @@ export function dueInDays(days: number, from = new Date()) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }
 
-const naira = (value: number) => `₦${num(value).toLocaleString('en-NG')}`
+const naira = (value: number) => {
+  const amount = num(value)
+  // Print both kobo decimals when there are kobo (₦1,500.50, not ₦1,500.5); whole naira stay clean.
+  const hasKobo = Math.round(Math.abs(amount) * 100) % 100 !== 0
+  return `₦${amount.toLocaleString('en-NG', { minimumFractionDigits: hasKobo ? 2 : 0, maximumFractionDigits: 2 })}`
+}
 
 /** The message sent to a customer on WhatsApp: a first invoice, or a reminder when `reminder` is true. */
 export function invoiceMessage(

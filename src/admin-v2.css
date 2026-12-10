@@ -376,8 +376,8 @@
 }
 .admin-sidebar-collapsed .av-badge {
   position: absolute;
-  top: 3px;
-  right: 6px;
+  top: 2px;
+  right: 2px;
   min-width: 16px;
   padding: 0 4px;
   font-size: 10px;
@@ -389,9 +389,11 @@
 .admin-sidebar-collapsed .av-foot-row {
   grid-template-columns: 1fr;
 }
+/* Collapsed rail: hide the whole group row. The label text is already hidden
+   and a lone chevron is a mystery control (launch audit 2026-12-10). The
+   mobile sheet reverts this (see the <=819px block) so groups stay labelled. */
 .admin-sidebar-collapsed .av-group-label {
-  justify-content: center;
-  padding: 6px 0;
+  display: none;
 }
 .av-backdrop {
   display: none;
@@ -1477,6 +1479,7 @@
     margin: 0;
   }
   .admin-sidebar-collapsed .av-name,
+  .admin-sidebar-collapsed .av-group-label,
   .admin-sidebar-collapsed .av-group-label span,
   .admin-sidebar-collapsed .av-user-text,
   .admin-sidebar-collapsed .av-foot-btn span,

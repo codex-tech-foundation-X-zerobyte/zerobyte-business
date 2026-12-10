@@ -60,4 +60,14 @@ describe('invoiceMessage', () => {
     expect(text).toContain('Here is invoice INV-0007 from Shop')
     expect(text).not.toContain('How to pay')
   })
+  it('prints both kobo decimals in the WhatsApp amount', () => {
+    const text = invoiceMessage(
+      { invoice_number: 'INV-0008', total: 1500.5, amount_paid: 0, due_date: null },
+      { name: 'Shop' },
+      null,
+      false,
+    )
+    expect(text).toContain('₦1,500.50')
+    expect(text).not.toContain('₦1,500.5 ')
+  })
 })

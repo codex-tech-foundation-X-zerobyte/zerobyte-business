@@ -106,8 +106,14 @@ export function reportTitle(report: Pick<ReportPayload, 'kind' | 'period_from' |
 }
 
 export function reportMoney(value: number | string | null | undefined, currency = 'NGN'): string {
-  const amount = Math.round(Number(value ?? 0))
-  const grouped = Math.abs(amount).toLocaleString('en-NG')
+  const amount = Number(value ?? 0)
+  // Kobo show only when present (same as formatNaira): whole naira stay clean, but a kobo
+  // figure is never rounded away, so report lines add up exactly to the report total.
+  const hasKobo = Math.round(Math.abs(amount) * 100) % 100 !== 0
+  const grouped = Math.abs(amount).toLocaleString('en-NG', {
+    minimumFractionDigits: hasKobo ? 2 : 0,
+    maximumFractionDigits: 2,
+  })
   return `${currency === 'NGN' ? '₦' : `${currency} `}${amount < 0 ? '-' : ''}${grouped}`
 }
 

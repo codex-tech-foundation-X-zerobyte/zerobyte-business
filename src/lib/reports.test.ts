@@ -120,6 +120,11 @@ describe('report text', () => {
       'Weekly report',
     )
   })
+  it('keeps kobo in report figures so the lines add up to the total', () => {
+    expect(reportMoney(26603.5, 'NGN')).toBe('₦26,603.50')
+    expect(reportMoney(26603.5, 'NGN')).not.toBe('₦26,604')
+    expect(reportMoney(100, 'NGN')).toBe('₦100')
+  })
   it('describes the change against the previous period', () => {
     expect(changeLabel(report())).toBe('Up 15.1% on the day before')
     expect(

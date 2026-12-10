@@ -75,8 +75,11 @@ function wordsUnderThousand(value: number): string {
 }
 
 export function amountInWords(value: number) {
-  const whole = Math.floor(Math.abs(value))
-  const kobo = Math.round((Math.abs(value) - whole) * 100)
+  // Round the input to 2dp first: without this a 3-decimal value can make kobo round to 100
+  // with nowhere to carry (e.g. amountInWords(1.005) used to return "One Naira Only").
+  const rounded = Math.round(value * 100) / 100
+  const whole = Math.floor(Math.abs(rounded))
+  const kobo = Math.round((Math.abs(rounded) - whole) * 100)
   if (whole === 0 && kobo === 0) return 'Zero Naira Only'
   const groups = [
     { value: 1_000_000_000, label: 'Billion' },

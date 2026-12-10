@@ -22,10 +22,15 @@ describe('cleanAmount', () => {
     expect(cleanAmount('₦1,500.50')).toBe('1500.5')
     expect(cleanAmount('NGN 2 500')).toBe('2500')
     expect(cleanAmount('N300')).toBe('300')
-    expect(cleanAmount('12.345')).toBe('12.35')
   })
   it('rejects anything that is not an amount', () => {
     for (const bad of ['', 'abc', '-5', '1e5', '12abc', '5,5,5.x']) expect(cleanAmount(bad)).toBeNull()
+  })
+  it('rejects prices with more than 2 decimal places instead of silently rounding them', () => {
+    // A price typed as ₦12.345 used to import as ₦12.35 with no warning; now the row is flagged.
+    expect(cleanAmount('12.345')).toBeNull()
+    expect(cleanAmount('10.005')).toBeNull()
+    expect(cleanAmount('12.34')).toBe('12.34')
   })
 })
 

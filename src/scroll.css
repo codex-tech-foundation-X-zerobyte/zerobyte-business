@@ -13,6 +13,9 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 84px;
+  /* Launch audit 2026-12-10: scrolling past the end must not drag the whole
+     app (no overscroll pulling). This also switches off pull-to-refresh. */
+  overscroll-behavior: none;
 }
 * {
   scrollbar-width: thin;
@@ -49,6 +52,31 @@ html {
 .product-search-results,
 .guide-toc {
   scroll-behavior: smooth;
+}
+
+/* Launch audit 2026-12-10: every inner scroller contains its own overscroll,
+   so flicking a list, modal or sheet past its end never drags the page
+   behind it. (scroll.css loads in both the customer app and the admin
+   console, so one rule covers both.) */
+.av-nav,
+.notification-list,
+.receipt-preview,
+.wa-rows,
+.wa-details,
+.wa-messages,
+.cp-list,
+.activity-list,
+.internal-notes-list,
+.guide-toc,
+.cookie-dialog,
+.form-disclosure-body,
+.support-messages {
+  overscroll-behavior: contain;
+}
+/* Horizontal-only scrollers: contain sideways overscroll too. */
+.table-wrap,
+.pd-table-wrap {
+  overscroll-behavior-x: contain;
 }
 
 /* Landing sections ease in as they scroll into view */

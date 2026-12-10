@@ -409,6 +409,7 @@ function AdminConsole({ email, onBack, onLogout }: { email: string; onBack: () =
             className="av-collapse"
             onClick={toggleSidebar}
             aria-label={sidebarCollapsed ? 'Expand admin sidebar' : 'Collapse admin sidebar'}
+            title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
             {sidebarCollapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
           </button>

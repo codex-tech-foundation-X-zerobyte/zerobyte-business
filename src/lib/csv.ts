@@ -82,6 +82,9 @@ export function cleanAmount(value: string): string | null {
     .replace(/^(ngn|₦|n)\s*(?=\d)/i, '')
     .replace(/[,\s]/g, '')
   if (!/^\d+(\.\d+)?$/.test(stripped)) return null
+  // More than 2 decimal places is not a naira amount: reject it so the row is flagged,
+  // instead of silently rounding (₦10.005 used to import as ₦10.01 with no warning).
+  if (/^\d+\.\d{3,}$/.test(stripped)) return null
   const rounded = Math.round(Number(stripped) * 100) / 100
   if (!Number.isFinite(rounded) || rounded > 9999999999.99) return null
   return String(rounded)
