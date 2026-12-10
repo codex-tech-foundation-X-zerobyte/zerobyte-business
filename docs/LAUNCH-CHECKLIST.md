@@ -60,22 +60,23 @@ as you go (`- [ ]` becomes `- [x]`). Every name, command and setting below comes
 
 ## Phase 3: database (order matters)
 
-**3a. Enable the timer FIRST.** Three migrations install scheduled jobs **only if `pg_cron` is already on**.
+**3a. Enable the timer FIRST.** Four migrations install scheduled jobs **only if `pg_cron` is already on**.
 - [ ] Dashboard → Database → Extensions (or Integrations → Cron): enable **pg_cron**.
 
 **3b. Apply every migration.**
 - [ ] `npm run supabase:push` (applies all files in `supabase/migrations`, 82 at the time of writing)
 - [ ] It finishes with no error. If it printed a notice saying pg_cron was not scheduled, do 3c.
 
-**3c. Check the three timed jobs exist** (SQL Editor):
+**3c. Check the four timed jobs exist** (SQL Editor):
 ```sql
 select jobname, schedule, active from cron.job order by jobname;
 ```
-- [ ] You see all three: `expire-lapsed-subscriptions` (hourly), `prune-analytics` (daily), `zb-scheduled-reports` (every 5 minutes). If any is missing, run the ones needed:
+- [ ] You see all four: `expire-lapsed-subscriptions` (hourly), `prune-analytics` (daily), `zb-scheduled-reports` (every 5 minutes), `zb-purge-short-lived-logs` (daily 03:30). If any is missing, run the ones needed:
 ```sql
 select cron.schedule('expire-lapsed-subscriptions','7 * * * *','select public.expire_lapsed_subscriptions()');
 select cron.schedule('prune-analytics','17 3 * * *','select public.prune_analytics()');
 select cron.schedule('zb-scheduled-reports','*/5 * * * *','select public.run_scheduled_reports()');
+select cron.schedule('zb-purge-short-lived-logs','30 3 * * *','select public.purge_short_lived_logs()');
 ```
 
 **3d. Security checks** (SQL Editor):
@@ -252,7 +253,7 @@ select u.email, a.role, a.status from public.platform_admin_access a join auth.u
 - [ ] `VITE_ERROR_REPORT_ENDPOINT` (or Sentry) is set so you hear about crashes first
 - [ ] You know where to look when something breaks: Supabase → Edge Functions → Logs, Authentication → Logs, Database → Logs
 - [ ] Reports timer is running: `select start_time, status from cron.job_run_details order by start_time desc limit 5;` shows recent `succeeded` runs
-- [ ] Optional housekeeping: the table `platform_monitoring_measurements` is not cleaned automatically. Now and then run in the SQL Editor: `delete from public.platform_monitoring_measurements where checked_at < now() - interval '30 days';`
+- [ ] Log cleanup is running: `zb-purge-short-lived-logs` (daily 03:30) deletes read notifications, sent admin announcements, latency, monitoring, client-error, throttle and promoter-attempt rows older than 7 days (unread notifications get 30 days). It never touches audit logs, payments or business records — see migration `20261210100000_weekly_log_cleanup.sql`.
 
 **Backups**
 - [ ] Free plan: make your own. In the VS Code terminal, saving **outside the project folder** (they contain personal data):

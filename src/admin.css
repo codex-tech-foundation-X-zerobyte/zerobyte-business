@@ -1151,3 +1151,63 @@
 .admin-card.wide > .admin-form {
   padding-inline: 0;
 }
+
+/* ---------- Admin Revenue: clickable payment receipts ---------- */
+.admin-table tr.admin-clickable-row {
+  cursor: pointer;
+}
+.admin-table tr.admin-clickable-row:hover td {
+  background: var(--admin-hover, rgba(0, 0, 0, 0.03));
+}
+.admin-table tr.admin-clickable-row:focus-visible {
+  outline: 2px solid var(--accent, #16a34a);
+  outline-offset: -2px;
+}
+.admin-table tr.admin-clickable-row.selected td {
+  background: var(--admin-selected, rgba(22, 163, 74, 0.07));
+}
+.admin-receipt-rows {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0 32px;
+}
+.admin-receipt-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line, #e5e7eb);
+}
+.admin-receipt-row dt {
+  color: var(--muted, #6b7280);
+}
+.admin-receipt-row dd {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.admin-receipt-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .admin-receipt-panel,
+  .admin-receipt-panel * {
+    visibility: visible;
+  }
+  .admin-receipt-panel {
+    position: absolute;
+    inset: 0;
+    border: 0;
+    box-shadow: none;
+  }
+  .admin-receipt-panel .admin-receipt-actions {
+    display: none;
+  }
+}

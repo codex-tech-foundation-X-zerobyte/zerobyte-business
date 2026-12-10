@@ -5,6 +5,13 @@ import { DonutChart } from '../components/charts'
 import { Skeleton } from '../components/ui'
 import { BarChart, Kpi } from './AdminCharts'
 import { adminSupabase } from '../lib/supabase'
+import {
+  downloadPaymentReceiptPdf,
+  normalizePaymentReceipt,
+  receiptNeedsReview,
+  receiptRows,
+  type PaymentReceipt,
+} from './paymentReceipt'
 
 type Overview = {
   currency: string
@@ -83,6 +90,48 @@ export function AdminRevenue() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [period, setPeriod] = useState(30)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [receipt, setReceipt] = useState<PaymentReceipt | null>(null)
+  const [receiptLoading, setReceiptLoading] = useState(false)
+  const [receiptError, setReceiptError] = useState('')
+  const [pdfBusy, setPdfBusy] = useState(false)
+
+  /** Opens one payment's receipt. The period filter and the list stay as they are. */
+  const openReceipt = useCallback((paymentId: string) => {
+    if (!adminSupabase) return
+    setSelectedId(paymentId)
+    setReceipt(null)
+    setReceiptError('')
+    setReceiptLoading(true)
+    adminSupabase
+      .rpc('admin_get_payment_receipt', { p_payment_id: paymentId })
+      .then(({ data: result, error: rpcError }) => {
+        setReceiptLoading(false)
+        if (rpcError) {
+          setReceiptError(rpcError.message)
+          return
+        }
+        const parsed = normalizePaymentReceipt(result)
+        if (!parsed) setReceiptError('Payment not found. It may have been removed, or the list is out of date.')
+        else setReceipt(parsed)
+      })
+  }, [])
+
+  const closeReceipt = useCallback(() => {
+    setSelectedId(null)
+    setReceipt(null)
+    setReceiptError('')
+  }, [])
+
+  const downloadReceipt = useCallback(() => {
+    if (!receipt) return
+    setPdfBusy(true)
+    downloadPaymentReceiptPdf(receipt)
+      .catch((reason: unknown) => {
+        setReceiptError(reason instanceof Error ? reason.message : 'Could not generate the receipt PDF.')
+      })
+      .finally(() => setPdfBusy(false))
+  }, [receipt])
 
   const load = useCallback(() => {
     if (!adminSupabase) return
@@ -310,10 +359,65 @@ export function AdminRevenue() {
         )}
       </section>
 
+      {selectedId && (
+        <section className="admin-card wide admin-receipt-panel" aria-label="Payment receipt">
+          <div className="admin-card-header">
+            <div>
+              <h3>Payment receipt</h3>
+              <p>Every detail recorded about this payment.</p>
+            </div>
+            <button type="button" className="secondary" onClick={closeReceipt}>
+              Close
+            </button>
+          </div>
+          {receiptLoading ? (
+            <div className="admin-empty">Loading receipt…</div>
+          ) : receiptError ? (
+            <div className="form-error" role="alert">
+              {receiptError}
+            </div>
+          ) : receipt ? (
+            <>
+              {receiptNeedsReview(receipt.status) && (
+                <div className="form-error" role="alert">
+                  Needs review — this payment{' '}
+                  {receipt.status === 'failed' ? 'failed' : 'did not match what was expected'}.
+                  {receipt.failure_reason
+                    ? ` ${receipt.failure_reason}`
+                    : ' Check the reference with Paystack before doing anything.'}
+                </div>
+              )}
+              {receipt.failure_reason && !receiptNeedsReview(receipt.status) && (
+                <p className="field-help">Failure reason: {receipt.failure_reason}</p>
+              )}
+              <dl className="admin-receipt-rows">
+                {receiptRows(receipt).map(([label, value]) => (
+                  <div key={label} className="admin-receipt-row">
+                    <dt>{label}</dt>
+                    <dd className={label === 'Reference' || label === 'Paystack transaction' ? 'mono' : undefined}>
+                      {value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="admin-receipt-actions">
+                <button type="button" className="primary" disabled={pdfBusy} onClick={downloadReceipt}>
+                  {pdfBusy ? 'Preparing…' : 'Download PDF'}
+                </button>
+                <button type="button" className="secondary" onClick={() => window.print()}>
+                  Print
+                </button>
+              </div>
+            </>
+          ) : null}
+        </section>
+      )}
+
       <section className="admin-card wide">
         <div className="admin-card-header">
           <div>
             <h3>Recent transactions</h3>
+            <p>Select a row to see the payment receipt.</p>
           </div>
         </div>
         {!data.recent.length ? (
@@ -334,7 +438,19 @@ export function AdminRevenue() {
               </thead>
               <tbody>
                 {data.recent.map((row) => (
-                  <tr key={row.id}>
+                  <tr
+                    key={row.id}
+                    className={`admin-clickable-row${selectedId === row.id ? ' selected' : ''}`}
+                    tabIndex={0}
+                    onClick={() => openReceipt(row.id)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault()
+                        openReceipt(row.id)
+                      }
+                    }}
+                    aria-label={`View receipt for ${row.provider_reference}`}
+                  >
                     <td>{row.organization_name}</td>
                     <td>{row.plan_name ?? '—'}</td>
                     <td>{naira(row.amount, row.currency)}</td>
