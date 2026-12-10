@@ -56,6 +56,14 @@
       "priority": "0.3",
       "changefreq": "yearly"
     },
+    "/copyright": {
+      "title": "Copyright | Zerøbyte Business",
+      "description": "Copyright notice for Zerøbyte Business: what belongs to Sephry Tech Corp, what you may not copy or reuse, and how to report infringement.",
+      "h1": "Copyright",
+      "intro": "Everything on this site and in Zerøbyte Business belongs to Sephry Tech Corp. Do not copy or reuse it to build your own product.",
+      "priority": "0.3",
+      "changefreq": "yearly"
+    },
     "/about": {
       "title": "About Zerøbyte Business and Sephry Tech",
       "description": "Zerøbyte Business is built by Sephry Tech. Learn who builds the product and what it does.",

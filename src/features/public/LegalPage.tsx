@@ -6,7 +6,7 @@ import { siteConfig } from '../../lib/siteConfig'
 import { toWhatsAppNumber } from '../../lib/whatsapp'
 import policies from './policies.json'
 
-type PolicyKey = 'terms' | 'privacy' | 'cookies' | 'about'
+type PolicyKey = 'terms' | 'privacy' | 'cookies' | 'copyright' | 'about'
 type Body = string | string[]
 
 // The policy text lives in policies.json (easy to edit, no code). {{company}}, {{address}} and {{contact}} are filled in from

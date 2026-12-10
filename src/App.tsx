@@ -189,6 +189,7 @@ function App() {
     '/privacy',
     '/terms',
     '/cookies',
+    '/copyright',
     '/about',
     '/support',
     '/status',
@@ -200,7 +201,7 @@ function App() {
   // Only the public pages may be listed by search engines. The sign-in page, promoter set-up and dashboard, and the
   // signed-in workspace (which shares the home address) are marked noindex.
   const indexable =
-    ['/', '/promoters', '/guide', '/support', '/status', '/privacy', '/terms', '/cookies', '/about'].includes(path) &&
+    ['/', '/promoters', '/guide', '/support', '/status', '/privacy', '/terms', '/cookies', '/copyright', '/about'].includes(path) &&
     !(path === '/' && signedIn) &&
     !invoiceToken
   useEffect(() => {
@@ -216,12 +217,12 @@ function App() {
     !invoiceToken &&
     publicPage &&
     (!signedIn ||
-      ['/guide', '/privacy', '/terms', '/cookies', '/about', '/support', '/status', '/promoters'].includes(path))
+      ['/guide', '/privacy', '/terms', '/cookies', '/copyright', '/about', '/support', '/status', '/promoters'].includes(path))
   const content = (() => {
     if (invoiceToken && !adminEntry) return <PublicInvoice token={invoiceToken} />
     if (!sessionReady) return <WorkspaceSkeleton />
-    if (path === '/terms' || path === '/privacy' || path === '/cookies' || path === '/about')
-      return <LegalPage type={path.slice(1) as 'terms' | 'privacy' | 'cookies' | 'about'} navigate={navigate} />
+    if (path === '/terms' || path === '/privacy' || path === '/cookies' || path === '/copyright' || path === '/about')
+      return <LegalPage type={path.slice(1) as 'terms' | 'privacy' | 'cookies' | 'copyright' | 'about'} navigate={navigate} />
     if (path === '/guide') return <GuidePage navigate={navigate} />
     if (path === '/support') return <SupportPage navigate={navigate} />
     if (path === '/status') return <StatusPage navigate={navigate} />

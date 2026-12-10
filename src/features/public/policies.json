@@ -202,6 +202,63 @@
       "You can change your choice at any time from Cookie settings in the footer."
     ]
   },
+  "copyright": {
+    "label": "Copyright",
+    "title": "Copyright",
+    "intro": "Everything on this website and in Zerøbyte Business belongs to {{company}}. This page explains what is protected, what you may do with it, and what you may not.",
+    "sections": [
+      [
+        "Who owns Zerøbyte Business",
+        "Zerøbyte Business — this website, its design, layout, text, images and screenshots, the Zerøbyte name and logo, and the software and code behind the Service — is the property of {{company}}. Zerøbyte Business is a product of Sephry Tech Corp, a brand under ADITH (Advancing Digital Innovation Through Human). Copyright © 2026 {{company}}. All rights reserved."
+      ],
+      [
+        "What is protected",
+        [
+          "The website and its design, layout, text, images and screenshots.",
+          "The Zerøbyte name and logo, and the Sephry Tech branding.",
+          "The software, code and databases that run the Service.",
+          "Guides, help text and marketing material published by us."
+        ]
+      ],
+      [
+        "What you may not do",
+        [
+          "Copy, reproduce, republish, distribute or publicly display any part of the website or the Service.",
+          "Modify, adapt, translate or create other works from our design, text or images.",
+          "Reverse-engineer, decompile or try to extract the source code of the Service.",
+          "Use any part of the website or the Service to build a competing or similar product or service.",
+          "Remove or hide any copyright, trademark or other notice on the website or in the Service."
+        ]
+      ],
+      [
+        "What you may do",
+        [
+          "Use Zerøbyte Business as a customer, under the Terms of Service.",
+          "Share a link to the website.",
+          "Quote a short part of our public text with credit and a link back to the page it came from.",
+          "Use screenshots of your own business data from inside your own account."
+        ]
+      ],
+      [
+        "Trademarks",
+        "Zerøbyte and the Zerøbyte logo are trademarks of {{company}}. Do not use them, or anything confusingly similar, in a way that suggests your product or business is ours, is endorsed by us, or is connected to us."
+      ],
+      [
+        "Report copying",
+        "If you believe someone has copied Zerøbyte Business, or is using our protected material without permission, please tell us. {{contact}}"
+      ],
+      [
+        "This page and the Terms",
+        "This page explains our copyright position. It does not replace the Terms of Service, which govern your use of Zerøbyte Business. If the two disagree, the Terms apply."
+      ]
+    ],
+    "highlights": [
+      "Everything on this site and in the app — design, text, images, branding and code — belongs to Sephry Tech Corp.",
+      "Do not copy, reproduce or reuse any of it to build your own product.",
+      "You may use Zerøbyte as a customer, share a link to the site, and quote short parts with credit.",
+      "Zerøbyte and its logo are trademarks of Sephry Tech Corp."
+    ]
+  },
   "about": {
     "label": "About",
     "title": "About Zerøbyte Business and Sephry Tech",

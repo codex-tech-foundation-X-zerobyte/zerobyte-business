@@ -29,6 +29,18 @@ describe('who builds Zerøbyte Business', () => {
     expect(page.description).toContain('Sephry Tech')
     expect(page.intro).toBe(builtByStatement)
   })
+  it('has a Copyright page for people and search engines', () => {
+    const copyright = policies.copyright
+    expect(copyright.title).toBe('Copyright')
+    expect(copyright.intro).toContain('{{company}}')
+    const page = seo.indexable['/copyright' as keyof typeof seo.indexable] as {
+      title: string
+      description: string
+      intro: string
+    }
+    expect(page.title).toContain('Copyright')
+    expect(page.description).toContain('Sephry Tech Corp')
+  })
   it('names Codex Tech Foundation nowhere public', () => {
     expect(JSON.stringify(policies)).not.toContain('Codex Tech Foundation')
     expect(JSON.stringify(seo)).not.toContain('Codex Tech Foundation')

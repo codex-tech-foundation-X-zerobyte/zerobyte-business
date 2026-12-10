@@ -15,6 +15,7 @@ const PUBLIC_PATHS = new Set([
   '/privacy',
   '/terms',
   '/cookies',
+  '/copyright',
   '/support',
   '/status',
   '/promoter-setup',

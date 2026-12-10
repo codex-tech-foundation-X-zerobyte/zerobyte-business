@@ -5,7 +5,7 @@ import { siteConfig } from '../lib/siteConfig'
 import { BrandMark } from './BrandMark'
 import { BuiltBy } from './BuiltBy'
 
-// The header and footer of every public page (home, guide, support, status, promoters, about, privacy, terms, cookies), so
+// The header and footer of every public page (home, guide, support, status, promoters, about, privacy, terms, cookies, copyright), so
 // all of them look and read the same: one brand lockup, the same links in the same order, the same footer.
 
 export function PublicHeader({
@@ -76,6 +76,7 @@ export function PublicFooter({ onStart }: { onStart: () => void }) {
           <a href={appPath('/privacy')}>Privacy</a>
           <a href={appPath('/terms')}>Terms</a>
           <a href={appPath('/cookies')}>Cookies</a>
+          <a href={appPath('/copyright')}>Copyright</a>
           <button type="button" onClick={openCookieSettings}>
             Cookie settings
           </button>
