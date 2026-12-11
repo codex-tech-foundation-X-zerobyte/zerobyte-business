@@ -143,7 +143,7 @@ export function LegalPage({ type, navigate }: { type: PolicyKey; navigate: (path
           </dl>
         </section>
       </main>
-      <PublicFooter onStart={() => navigate('/auth')} />
+      <PublicFooter onStart={() => navigate('/auth')} navigate={navigate} />
     </div>
   )
 }

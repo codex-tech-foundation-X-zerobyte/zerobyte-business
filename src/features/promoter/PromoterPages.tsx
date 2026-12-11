@@ -178,7 +178,7 @@ export function PromoterApplicationPage({ navigate }: { navigate: (path: string)
           </form>
         )}
       </main>
-      <PublicFooter onStart={() => navigate('/auth')} />
+      <PublicFooter onStart={() => navigate('/auth')} navigate={navigate} />
     </div>
   )
 }

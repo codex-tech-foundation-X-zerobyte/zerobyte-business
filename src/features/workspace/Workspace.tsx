@@ -2,7 +2,8 @@ import { BrandMark } from '../../components/BrandMark'
 import { getDeviceId } from '../../lib/device'
 import { ArrowRight } from 'lucide-react'
 import { Suspense, lazy, useEffect, useMemo, useState } from 'react'
-import { TableSkeleton, WorkspaceSkeleton } from '../../components/ui'
+import { WorkspaceSkeleton } from '../../components/ui'
+import { PageSkeleton } from '../../components/loading'
 import { getCurrentUserContext } from '../../lib/identity'
 import { usePaymentReturn } from './usePaymentReturn'
 import { PageSearchContext } from '../../components/pageSearchContext'
@@ -311,13 +312,7 @@ export function Workspace({
                     : null
                 }
               >
-                <Suspense
-                  fallback={
-                    <div className="panel" aria-busy="true">
-                      <TableSkeleton rows={6} columns={4} />
-                    </div>
-                  }
-                >
+                <Suspense fallback={<PageSkeleton view={view} />}>
                   <FeatureView
                     canManage={!workerMode}
                     view={view}

@@ -1,6 +1,8 @@
 import { setRobots } from './lib/pageMeta'
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { WorkspaceSkeleton } from './components/ui'
+import { AdminShellSkeleton } from './components/loading'
 import {
   AdminAccessDenied,
   AdminConsoleUnavailable,
@@ -45,6 +47,17 @@ const Workspace = lazy(() => import('./features/workspace/Workspace').then((modu
 const PromoterDashboard = lazy(() =>
   import('./features/promoter/PromoterDashboard').then((module) => ({ default: module.PromoterDashboard })),
 )
+
+// Moving between pages cross-fades the old screen into the new one (the browser's View Transitions). Browsers
+// without it, and people who prefer reduced motion, simply get the instant switch plus each page's own entrance.
+function withPageTransition(update: () => void) {
+  const doc = document as Document & { startViewTransition?: (callback: () => void) => unknown }
+  if (!doc.startViewTransition || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    update()
+    return
+  }
+  doc.startViewTransition(() => flushSync(update))
+}
 
 function App() {
   const [sessionReady, setSessionReady] = useState(false)
@@ -96,7 +109,8 @@ function App() {
 
   const navigate = (nextPath: string) => {
     navigateTo(nextPath)
-    setPath(nextPath)
+    window.scrollTo?.(0, 0)
+    withPageTransition(() => setPath(nextPath))
   }
   // Same as navigate, but swaps the current history entry instead of adding one, so redirects never create a
   // page the Back button would bounce off.
@@ -220,7 +234,7 @@ function App() {
       ['/guide', '/privacy', '/terms', '/cookies', '/copyright', '/about', '/support', '/status', '/promoters'].includes(path))
   const content = (() => {
     if (invoiceToken && !adminEntry) return <PublicInvoice token={invoiceToken} />
-    if (!sessionReady) return <WorkspaceSkeleton />
+    if (!sessionReady) return adminEntry ? <AdminShellSkeleton /> : <WorkspaceSkeleton />
     if (path === '/terms' || path === '/privacy' || path === '/cookies' || path === '/copyright' || path === '/about')
       return <LegalPage type={path.slice(1) as 'terms' | 'privacy' | 'cookies' | 'copyright' | 'about'} navigate={navigate} />
     if (path === '/guide') return <GuidePage navigate={navigate} />
@@ -232,7 +246,7 @@ function App() {
       if (!isSupabaseConfigured) return <AdminConsoleUnavailable />
       if (!signedIn) return <AdminLogin />
       // Wait for the server-side role check instead of flashing "Access denied" at legitimate admins on every load.
-      if (!adminChecked) return <WorkspaceSkeleton />
+      if (!adminChecked) return <AdminShellSkeleton />
       if (!adminAuthorized && adminMfa !== 'none')
         return (
           <AdminMfaStep
@@ -244,7 +258,7 @@ function App() {
         )
       if (!adminAuthorized) return <AdminAccessDenied email={email} onBack={() => navigate('/')} />
       return (
-        <Suspense fallback={<WorkspaceSkeleton />}>
+        <Suspense fallback={<AdminShellSkeleton />}>
           <AdminConsole
             email={email}
             onBack={() => navigate('/')}
@@ -314,7 +328,7 @@ function App() {
 
   return (
     <>
-      <Suspense fallback={<WorkspaceSkeleton />}>{content}</Suspense>
+      <Suspense fallback={adminEntry ? <AdminShellSkeleton /> : <WorkspaceSkeleton />}>{content}</Suspense>
       <CookieConsent visible={showCookieChoice} />
       <UpdateBanner />
     </>

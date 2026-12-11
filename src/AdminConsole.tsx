@@ -1,5 +1,6 @@
 import { BrandMark } from './components/BrandMark'
 import { Suspense, lazy, useEffect, useState } from 'react'
+import { AdminPageSkeleton } from './components/loading'
 import {
   ArrowRight,
   BarChart3,
@@ -261,9 +262,7 @@ function AdminConsole({ email, onBack, onLogout }: { email: string; onBack: () =
   const renderSection = () => {
     if (allowedSections === null)
       return (
-        <section className="admin-card wide" aria-busy="true">
-          <div className="admin-empty">Loading your sections…</div>
-        </section>
+        <AdminPageSkeleton label="Loading your sections" />
       )
     if (!canSee(section))
       return (
@@ -562,11 +561,7 @@ function AdminConsole({ email, onBack, onLogout }: { email: string; onBack: () =
             <div className="admin-actions" id="av-header-actions" />
           </div>
           <Suspense
-            fallback={
-              <section className="admin-card wide" aria-busy="true">
-                <div className="admin-empty">Loading…</div>
-              </section>
-            }
+            fallback={<AdminPageSkeleton />}
           >
             {renderSection()}
           </Suspense>

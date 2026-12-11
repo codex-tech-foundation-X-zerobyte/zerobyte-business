@@ -615,28 +615,6 @@
     letter-spacing: 0;
     text-transform: none;
   }
-  .hero-visual {
-    min-height: 0;
-    display: block;
-    overflow: hidden;
-    padding-bottom: 6px;
-  }
-  .orbit,
-  .hero-globe {
-    display: none;
-  }
-  .hero-console {
-    width: 100%;
-    animation: none !important;
-    transform: none !important;
-  }
-  .console-top {
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-  .console-top .live-dot {
-    white-space: nowrap;
-  }
   .landing-showcase {
     padding-inline: 0;
   }
@@ -657,37 +635,6 @@
     border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: 12px;
   }
-}
-@media (max-width: 850px) {
-  .console-top {
-    display: flex;
-    flex-wrap: nowrap;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .console-top .live-dot {
-    position: static !important;
-    transform: none !important;
-    inset: auto !important;
-    margin: 0 0 0 auto;
-    padding: 0;
-  }
-  .hero-console {
-    overflow: hidden;
-  }
-}
-/* the "● secure" badge in the hero card: polish.css turns .live-dot into a 7 px dot, which squeezed this text out of view */
-.landing .console-top .live-dot {
-  display: inline-block;
-  width: auto;
-  height: auto;
-  padding: 0;
-  border-radius: 0;
-  background: none;
-  animation: none;
-  color: #54d995;
-  white-space: nowrap;
-  margin: 0 0 0 auto;
 }
 .landing-showcase {
   padding-inline: 0;

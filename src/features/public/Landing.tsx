@@ -1,5 +1,5 @@
 import { PublicFooter, PublicHeader } from '../../components/PublicChrome'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import {
   ArrowRight,
   BarChart3,
@@ -24,6 +24,36 @@ import { LandingShowcase } from './LandingShowcase'
 import { PromoterProgramSection } from './PromoterTerms'
 
 export function Landing({ onStart, navigate }: { onStart: () => void; navigate: (path: string) => void }) {
+  const sceneRef = useRef<HTMLDivElement>(null)
+  // The hero scene leans toward the pointer a little (cards drift at different depths). Skipped on touch screens and
+  // for people who prefer reduced motion.
+  useEffect(() => {
+    const scene = sceneRef.current
+    if (!scene || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
+    let frame = 0
+    const move = (event: PointerEvent) => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        const box = scene.getBoundingClientRect()
+        const x = Math.max(-1, Math.min(1, ((event.clientX - box.left) / box.width - 0.5) * 2))
+        const y = Math.max(-1, Math.min(1, ((event.clientY - box.top) / box.height - 0.5) * 2))
+        scene.style.setProperty('--mx', x.toFixed(3))
+        scene.style.setProperty('--my', y.toFixed(3))
+      })
+    }
+    const leave = () => {
+      scene.style.setProperty('--mx', '0')
+      scene.style.setProperty('--my', '0')
+    }
+    window.addEventListener('pointermove', move, { passive: true })
+    document.addEventListener('pointerleave', leave)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('pointermove', move)
+      document.removeEventListener('pointerleave', leave)
+    }
+  }, [])
   // sections ease in as they scroll into view (skipped for people who prefer reduced motion)
   useEffect(() => {
     const targets = [...document.querySelectorAll('.landing section')]
@@ -49,7 +79,7 @@ export function Landing({ onStart, navigate }: { onStart: () => void; navigate: 
       <main className="landing-main">
         <section className="landing-hero">
           <div className="hero-copy">
-            <span className="auth-kicker">The calm operating system for your business</span>
+            <span className="hero-kicker">The calm operating system for your business</span>
             <h1>
               Run your business
               <br />
@@ -63,46 +93,91 @@ export function Landing({ onStart, navigate }: { onStart: () => void; navigate: 
               <span className="hero-note">7-day free trial · No card needed</span>
             </div>
           </div>
-          <div className="hero-visual">
-            <div className="hero-globe" aria-hidden="true">
-              <svg viewBox="0 0 200 200" className="globe-svg">
-                <circle cx="100" cy="100" r="86" className="globe-sphere" />
-                <ellipse cx="100" cy="100" rx="86" ry="28" className="globe-line" />
-                <ellipse cx="100" cy="100" rx="86" ry="52" className="globe-line" />
-                <ellipse cx="100" cy="100" rx="86" ry="74" className="globe-line" />
-                <ellipse cx="100" cy="100" rx="28" ry="86" className="globe-line globe-meridian" />
-                <ellipse cx="100" cy="100" rx="58" ry="86" className="globe-line globe-meridian" />
-                <circle cx="100" cy="100" r="86" className="globe-outline" />
-              </svg>
-            </div>
-            <div className="orbit orbit-one" />
-            <div className="orbit orbit-two" />
-            <div className="hero-console">
-              <div className="console-top">
-                <span>zerøbyte / workspace</span>
-                <span className="live-dot">● secure</span>
+          <div className="hero-visual" ref={sceneRef}>
+            <div className="hero-scene" aria-hidden="true">
+              <span className="scene-glow scene-glow-a" />
+              <span className="scene-glow scene-glow-b" />
+              <span className="scene-dots" />
+              <span className="scene-ring scene-ring-a" />
+              <span className="scene-ring scene-ring-b" />
+              <div className="hero-console">
+                <div className="console-top">
+                  <span className="console-lights">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                  <span className="console-path">zerøbyte / workspace</span>
+                  <span className="live-dot">
+                    <b /> secure
+                  </span>
+                </div>
+                <div className="console-total">
+                  <small>Your business data</small>
+                  <strong>Connected records</strong>
+                  <span>Nothing invented before you sign in</span>
+                </div>
+                <div className="console-chart">
+                  <svg viewBox="0 0 300 70" preserveAspectRatio="none" className="console-line">
+                    <path d="M0 58 C30 52 46 28 80 34 S130 60 164 40 S224 6 252 18 S288 12 300 6" pathLength="1" />
+                  </svg>
+                  <div className="console-bars">
+                    <i style={{ height: '34%' }} />
+                    <i style={{ height: '54%' }} />
+                    <i style={{ height: '43%' }} />
+                    <i style={{ height: '72%' }} />
+                    <i style={{ height: '62%' }} />
+                    <i style={{ height: '88%' }} />
+                  </div>
+                </div>
+                <div className="console-foot">
+                  <span>
+                    <Package size={13} /> Stock & sales
+                  </span>
+                  <span>
+                    <Users size={13} /> Your team
+                  </span>
+                </div>
               </div>
-              <div className="console-total">
-                <small>Your business data</small>
-                <strong>Connected records</strong>
-                <span>Nothing invented before you sign in</span>
-              </div>
-              <div className="console-bars">
-                <i style={{ height: '34%' }} />
-                <i style={{ height: '54%' }} />
-                <i style={{ height: '43%' }} />
-                <i style={{ height: '72%' }} />
-                <i style={{ height: '62%' }} />
-                <i style={{ height: '88%' }} />
-              </div>
-              <div className="console-foot">
-                <span>
-                  <Package size={13} /> Stock & sales
+              <div className="float-card float-sale">
+                <span className="float-icon">
+                  <ShoppingCart size={16} />
                 </span>
-                <span>
-                  <Users size={13} /> Your team
+                <div>
+                  <strong>Sale recorded</strong>
+                  <small>Stock updates itself</small>
+                </div>
+              </div>
+              <div className="float-card float-stock">
+                <span className="float-icon warn">
+                  <Package size={16} />
+                </span>
+                <div>
+                  <strong>Running low</strong>
+                  <small>Reorder alert in the app</small>
+                </div>
+              </div>
+              <div className="float-card float-receipt">
+                <span className="float-icon">
+                  <Receipt size={16} />
+                </span>
+                <div>
+                  <strong>Receipt ready</strong>
+                  <small>Share or print</small>
+                </div>
+                <span className="float-check">
+                  <Check size={12} />
                 </span>
               </div>
+              <span className="scene-coin coin-a">
+                <b>₦</b>
+              </span>
+              <span className="scene-coin coin-b">
+                <b>₦</b>
+              </span>
+              <span className="scene-coin coin-c">
+                <b>₦</b>
+              </span>
             </div>
           </div>
         </section>
@@ -315,7 +390,7 @@ export function Landing({ onStart, navigate }: { onStart: () => void; navigate: 
         </section>
         <InstallPrompt />
       </main>
-      <PublicFooter onStart={onStart} />
+      <PublicFooter onStart={onStart} navigate={navigate} />
     </div>
   )
 }

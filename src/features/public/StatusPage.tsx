@@ -165,7 +165,7 @@ export function StatusPage({ navigate }: { navigate: (path: string) => void }) {
           </p>
         </section>
       </main>
-      <PublicFooter onStart={() => navigate('/auth')} />
+      <PublicFooter onStart={() => navigate('/auth')} navigate={navigate} />
     </div>
   )
 }

@@ -124,7 +124,7 @@ export function SupportPage({ navigate }: { navigate: (path: string) => void }) 
           </div>
         </section>
       </main>
-      <PublicFooter onStart={() => navigate('/auth')} />
+      <PublicFooter onStart={() => navigate('/auth')} navigate={navigate} />
     </div>
   )
 }

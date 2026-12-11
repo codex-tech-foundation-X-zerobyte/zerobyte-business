@@ -645,8 +645,8 @@ th:last-child {
 }
 .receive-form select {
   appearance: none;
-  background-image: linear-gradient(45deg, transparent 50%, #06d466 50%),
-    linear-gradient(135deg, #06d466 50%, transparent 50%);
+  background-image:
+    linear-gradient(45deg, transparent 50%, #06d466 50%), linear-gradient(135deg, #06d466 50%, transparent 50%);
   background-position:
     calc(100% - 16px) 50%,
     calc(100% - 11px) 50%;
@@ -2246,36 +2246,6 @@ th:last-child {
   color: var(--muted);
   font-size: 12px;
 }
-.hero-visual {
-  min-height: 480px;
-  display: grid;
-  place-items: center;
-  position: relative;
-}
-.orbit {
-  position: absolute;
-  border: 1px solid #16663b;
-  border-radius: 50%;
-  transform: rotate(-22deg);
-  animation: orbit-spin-one 60s linear infinite;
-}
-.orbit-one {
-  width: 480px;
-  height: 210px;
-}
-.orbit-two {
-  width: 580px;
-  height: 280px;
-  border-color: #0e4f2c;
-  animation: orbit-spin-two 90s linear infinite;
-}
-.hero-globe {
-  position: absolute;
-  width: 300px;
-  height: 300px;
-  opacity: 0.55;
-  pointer-events: none;
-}
 .globe-svg {
   width: 100%;
   height: 100%;
@@ -2304,96 +2274,8 @@ th:last-child {
   stroke-width: 1.5;
   opacity: 0.65;
 }
-@keyframes spin-globe {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes globe-meridian-pulse {
-  0%,
-  100% {
-    transform: scaleX(1);
-  }
-  50% {
-    transform: scaleX(0.08);
-  }
-}
-@keyframes orbit-spin-one {
-  from {
-    transform: rotate(-22deg);
-  }
-  to {
-    transform: rotate(338deg);
-  }
-}
-@keyframes orbit-spin-two {
-  from {
-    transform: rotate(26deg);
-  }
-  to {
-    transform: rotate(386deg);
-  }
-}
-.hero-console {
-  width: min(100%, 430px);
-  position: relative;
-  border: 1px solid #4c4c4c;
-  background: #1c1c1c;
-  border-radius: 16px;
-  padding: 20px;
-  box-shadow: 0 28px 80px #0008;
-  transform: rotate(3deg);
-}
-.console-top,
-.console-foot {
-  display: flex;
-  justify-content: space-between;
-  color: #898989;
-  font:
-    12px 'DM Mono',
-    monospace;
-}
 .live-dot {
   color: #54d995;
-}
-.console-total {
-  padding: 52px 0 28px;
-  border-bottom: 1px solid #383838;
-}
-.console-total small,
-.console-total span {
-  display: block;
-  color: #898989;
-  font-size: 12px;
-}
-.console-total strong {
-  display: block;
-  font-size: 36px;
-  letter-spacing: -0.06em;
-  margin: 8px 0;
-}
-.console-total span {
-  color: #54d995;
-}
-.console-bars {
-  height: 140px;
-  display: flex;
-  align-items: end;
-  gap: 13px;
-  padding: 24px 8px 18px;
-}
-.console-bars i {
-  display: block;
-  flex: 1;
-  background: linear-gradient(180deg, #3bf692, #06d466);
-  border-radius: 5px 5px 2px 2px;
-  opacity: 0.9;
-}
-.console-foot {
-  border-top: 1px solid #383838;
-  padding-top: 15px;
-  font-family: inherit;
-  font-size: 12px;
 }
 .landing-proof {
   border-top: 1px solid #303030;
@@ -2769,8 +2651,8 @@ th:last-child {
 .record-form select,
 .settings-form select {
   appearance: none;
-  background-image: linear-gradient(45deg, transparent 50%, #06d466 50%),
-    linear-gradient(135deg, #06d466 50%, transparent 50%);
+  background-image:
+    linear-gradient(45deg, transparent 50%, #06d466 50%), linear-gradient(135deg, #06d466 50%, transparent 50%);
   background-position:
     calc(100% - 16px) 50%,
     calc(100% - 11px) 50%;
@@ -3552,23 +3434,11 @@ button:disabled .spin {
     transform: none;
   }
 }
-@keyframes float-console {
-  0%,
-  100% {
-    transform: translateY(0) rotate(3deg);
-  }
-  50% {
-    transform: translateY(-8px) rotate(3deg);
-  }
-}
 .page {
   animation: page-enter 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
 .landing-hero {
   animation: page-enter 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-}
-.hero-console {
-  animation: float-console 7s ease-in-out infinite;
 }
 .panel,
 .feature-list > div {
@@ -3604,9 +3474,6 @@ button:disabled .spin {
   }
   .landing-main {
     padding-top: 35px;
-  }
-  .hero-visual {
-    min-height: 360px;
   }
   .landing-proof {
     grid-template-columns: 1fr;
@@ -3651,31 +3518,6 @@ button:disabled .spin {
   }
   .hero-button {
     justify-content: center;
-  }
-  .hero-visual {
-    min-height: 290px;
-  }
-  .hero-console {
-    transform: none;
-    padding: 15px;
-  }
-  .console-total {
-    padding: 34px 0 20px;
-  }
-  .console-total strong {
-    font-size: 27px;
-  }
-  .orbit-one {
-    width: 336px;
-    height: 147px;
-  }
-  .orbit-two {
-    width: 406px;
-    height: 196px;
-  }
-  .hero-globe {
-    width: 210px;
-    height: 210px;
   }
   .landing-footer {
     padding: 20px;
@@ -4024,18 +3866,18 @@ button:disabled .spin {
 /* 1. Global form-control baseline. :where() keeps specificity at zero, so every
    existing component style (.auth-card input, .admin-form input, ...) still wins. */
 :where(
-    input:not(
-        [type='checkbox'],
-        [type='radio'],
-        [type='file'],
-        [type='range'],
-        [type='color'],
-        [type='submit'],
-        [type='button']
-      ),
-    select,
-    textarea
-  ) {
+  input:not(
+    [type='checkbox'],
+    [type='radio'],
+    [type='file'],
+    [type='range'],
+    [type='color'],
+    [type='submit'],
+    [type='button']
+  ),
+  select,
+  textarea
+) {
   font: inherit;
   color: var(--control-text);
   background-color: var(--control-bg);
